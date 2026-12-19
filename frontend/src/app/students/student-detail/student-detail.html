@@ -1,0 +1,96 @@
+<header class="site-header">
+  <a class="page-nav-link" routerLink="/students">← К списку студентов</a>
+  <app-logout-button />
+</header>
+
+<main class="student-page">
+  <p class="student-notice" role="status">{{ notice() }}</p>
+  @if (loading()) {
+    <p class="student-state" role="status">Загружаем студента…</p>
+  } @else if (errorMessage()) {
+    <section class="student-card glass-card student-state" role="alert">
+      <h1>{{ errorMessage() }}</h1>
+      <p>Проверьте ссылку или вернитесь к списку студентов.</p>
+    </section>
+  } @else if (student(); as current) {
+    @if (editing()) {
+      <section class="student-editor" aria-labelledby="student-edit-title">
+        <h1 id="student-edit-title">Редактирование студента</h1>
+        <app-student-form
+          [initialStudent]="current"
+          [saving]="saving()"
+          [saveError]="saveError()"
+          (submitted)="saveStudent($event)"
+          (cancelled)="cancelEdit()"
+        />
+      </section>
+    } @else {
+      <article class="student-card glass-card" aria-labelledby="student-title">
+        <h1 #cardTitle id="student-title" tabindex="-1">
+          <span aria-hidden="true">✨</span>
+          Досье студента
+          <span aria-hidden="true">🌸</span>
+        </h1>
+
+        <div class="student-card-content">
+          <div class="student-photo-placeholder">
+            <img
+              class="student-photo"
+              ngSrc="sleepy-kitty.png"
+              width="140"
+              height="140"
+              alt="Котик вместо фотографии студента"
+            />
+          </div>
+
+          <dl class="student-details">
+            <div class="student-detail">
+              <dt>ФИО</dt>
+              <dd>{{ current.fullName }}</dd>
+            </div>
+            <div class="student-detail">
+              <dt>Группа</dt>
+              <dd>{{ current.group }}</dd>
+            </div>
+            <div class="student-detail">
+              <dt>ИСУ</dt>
+              <dd>{{ current.isuId }}</dd>
+            </div>
+            <div class="student-detail">
+              <dt>Общежитие</dt>
+              <dd>{{ current.livesInDormitory ? 'Корпус ' + current.dormitoryNumber : 'Не проживает' }}</dd>
+            </div>
+            <div class="student-detail">
+              <dt>Комната</dt>
+              <dd>{{ current.livesInDormitory ? (current.roomNumber ?? '—') : '—' }}</dd>
+            </div>
+            <div class="student-detail student-detail-wide">
+              <dt>Период проживания</dt>
+              @if (current.livesInDormitory && current.settlementStart && current.settlementEnd) {
+                <dd class="student-date-range">
+                  <span>{{ current.settlementStart | date:'dd.MM.yyyy' }}</span>
+                  <span>–</span>
+                  <span>{{ current.settlementEnd | date:'dd.MM.yyyy' }}</span>
+                </dd>
+              } @else {
+                <dd>—</dd>
+              }
+            </div>
+            <div class="student-detail">
+              <dt>Иностранный студент</dt>
+              <dd>{{ current.isForeign ? 'Да' : 'Нет' }}</dd>
+            </div>
+            <div class="student-detail student-detail-wide">
+              <dt>Заметки</dt>
+              <dd class="student-notes">{{ current.notes || '—' }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        @if (canEdit()) {
+          <button class="edit-button primary-button" type="button" (click)="openEditor()">Редактировать</button>
+        }
+      </article>
+    }
+  }
+</main>

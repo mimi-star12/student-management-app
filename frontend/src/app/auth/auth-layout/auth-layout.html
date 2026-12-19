@@ -1,0 +1,24 @@
+<div class="pastel-decor" aria-hidden="true">
+  <span class="decor decor-1">✨</span>
+  <span class="decor decor-2">💗</span>
+  <span class="decor decor-3">🌸</span>
+  <span class="decor decor-4">✨</span>
+</div>
+
+<main class="welcome-page">
+  <p class="itmo-label">ИТМО • Студенческий проект</p>
+  <span class="welcome-icon welcome-icon-left" aria-hidden="true">🌸</span>
+  <span class="welcome-icon welcome-icon-right" aria-hidden="true">💗</span>
+
+  <section class="auth-card glass-card" aria-labelledby="welcome-title">
+    <div class="cat-mark" aria-hidden="true">🐈</div>
+    <h1 id="welcome-title">Управление<br />студентами</h1>
+    <p class="auth-intro">Войдите в аккаунт или создайте новый</p>
+
+    <nav class="auth-tabs" aria-label="Авторизация">
+      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Вход</a>
+      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Регистрация</a>
+    </nav>
+    <ng-content />
+  </section>
+</main>

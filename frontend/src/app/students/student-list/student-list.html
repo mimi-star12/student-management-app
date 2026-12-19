@@ -1,0 +1,241 @@
+<main class="students-list" aria-labelledby="students-title">
+  <nav class="student-navigation" aria-label="Навигация">
+    <a class="page-nav-link" routerLink="/profile">Мой профиль</a>
+    @if (canManageStudents()) {
+      <a class="page-nav-link users-link" routerLink="/admin/users">Пользователи</a>
+    }
+    <app-logout-button />
+  </nav>
+  <header class="list-toolbar">
+    <h1 #listTitle id="students-title" tabindex="-1">Список студентов</h1>
+    <p>Нажми на имя студента, чтобы открыть его профиль</p>
+    <div class="student-list-actions">
+      @if (canManageStudents()) {
+        <button
+          #addButton
+          class="add-student primary-button"
+          type="button"
+          [attr.aria-expanded]="panel() === 'add'"
+          [disabled]="tableBusy()"
+          (click)="openAddForm()"
+        >
+          добавить студента
+        </button>
+      }
+      <button
+        class="filter-toggle primary-button"
+        type="button"
+        aria-controls="student-filters"
+        [attr.aria-expanded]="panel() === 'filters'"
+        [disabled]="saving() || deleting()"
+        (click)="panel.set(panel() === 'filters' ? null : 'filters')"
+      >
+        <svg class="filter-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        Фильтр
+      </button>
+    </div>
+  </header>
+
+  @if (panel() === 'add') {
+    <app-student-form
+      [saving]="saving() || deleting()"
+      [saveError]="saveError()"
+      (submitted)="createStudent($event)"
+      (cancelled)="closeAddForm()"
+    />
+  }
+
+  <p class="list-notice" role="status">{{ deleting() ? 'Удаляем студента…' : notice() }}</p>
+  @if (deleteError()) {
+    <p class="delete-error" role="alert">{{ deleteError() }}</p>
+  }
+
+  <form
+    id="student-filters"
+    class="filters-panel"
+    [hidden]="panel() !== 'filters'"
+    [formGroup]="filters"
+    (ngSubmit)="applyFilters()"
+  >
+    <div class="filter-grid">
+      <label for="filter-name">ФИО
+        <input id="filter-name" formControlName="fullName" placeholder="Имя или фамилия" />
+      </label>
+
+      <label for="filter-group">Группа
+        <input id="filter-group" formControlName="group" placeholder="Например, P32" />
+      </label>
+
+      <label for="filter-isu">ИСУ
+        <input
+          id="filter-isu"
+          formControlName="isuId"
+          inputmode="numeric"
+          pattern="[0-9]{1,6}"
+          maxlength="6"
+          placeholder="Начало номера"
+          [attr.aria-invalid]="filters.controls.isuId.invalid"
+          [attr.aria-describedby]="filters.controls.isuId.invalid ? 'filter-isu-error' : null"
+        />
+        @if (filters.controls.isuId.invalid) {
+          <small id="filter-isu-error">Введи от одной до шести цифр.</small>
+        }
+      </label>
+
+      <label for="filter-dormitory-number">Номер общежития
+        <input
+          id="filter-dormitory-number"
+          type="number"
+          formControlName="dormitoryNumber"
+          min="1"
+          max="2147483647"
+          step="1"
+          pattern="[1-9][0-9]*"
+          placeholder="Например, 3"
+          [attr.aria-invalid]="filters.controls.dormitoryNumber.invalid"
+          [attr.aria-describedby]="filters.controls.dormitoryNumber.invalid ? 'filter-dormitory-error' : null"
+        />
+        @if (filters.controls.dormitoryNumber.invalid) {
+          <small id="filter-dormitory-error">Введи положительное целое число.</small>
+        }
+      </label>
+    </div>
+
+    <div class="filter-footer">
+      <label for="filter-lives-in-dormitory">Проживание
+        <select id="filter-lives-in-dormitory" formControlName="livesInDormitory">
+          <option [ngValue]="null">Все</option>
+          <option [ngValue]="true">Живёт</option>
+          <option [ngValue]="false">Не живёт</option>
+        </select>
+      </label>
+
+      <label for="filter-is-foreign">Иностранный студент
+        <select id="filter-is-foreign" formControlName="isForeign">
+          <option [ngValue]="null">Все</option>
+          <option [ngValue]="true">Да</option>
+          <option [ngValue]="false">Нет</option>
+        </select>
+      </label>
+
+      <div class="filter-actions">
+        <button type="button" [disabled]="tableBusy()" (click)="resetFilters()">Сбросить</button>
+        <button class="primary-button" type="submit" [disabled]="tableBusy() || filters.invalid">Применить</button>
+      </div>
+    </div>
+  </form>
+
+
+  <div class="list-tools">
+    <label for="student-search">Поиск
+      <input
+        id="student-search"
+        type="search"
+        [formControl]="searchControl"
+        [placeholder]="searchPlaceholder()"
+      />
+    </label>
+
+    <label for="student-search-field">Поле поиска
+      <select id="student-search-field" [formControl]="searchFieldControl">
+        <option value="">Все поля</option>
+        @for (option of fieldOptions; track option.field) {
+          <option [value]="option.field">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label for="student-sort">Сортировать по
+      <select id="student-sort" [formControl]="sortFieldControl">
+        @for (option of fieldOptions; track option.field) {
+          <option [value]="option.field">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label for="student-sort-direction">Порядок
+      <select id="student-sort-direction" [formControl]="sortDirectionControl">
+        <option value="asc">По возрастанию</option>
+        <option value="desc">По убыванию</option>
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p role="status">Загружаем студентов…</p>
+  } @else if (errorMessage()) {
+    <p role="alert">{{ errorMessage() }}</p>
+  } @else if (visibleStudents().length === 0) {
+    <p>Студенты не найдены.</p>
+  } @else {
+    <div class="table-scroll" role="region" aria-label="Таблица студентов" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th>ФИО</th>
+            <th>Группа</th>
+            <th>ИСУ</th>
+            <th>Общежитие</th>
+            @if (canManageStudents()) {
+              <th>Действия</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (student of displayedStudents(); track student.isuId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/students', student.isuId]">
+                  {{ student.fullName }}
+                </a>
+              </td>
+              <td>{{ student.group }}</td>
+              <td>{{ student.isuId }}</td>
+              <td>
+                {{ student.livesInDormitory
+                    ? student.dormitoryNumber
+                    : 'Не проживает' }}
+              </td>
+              @if (canManageStudents()) {
+                <td>
+                  <button
+                    class="delete-student"
+                    type="button"
+                    [attr.aria-label]="'Удалить ' + student.fullName + ', ИСУ ' + student.isuId"
+                    [disabled]="tableBusy()"
+                    (click)="deleteStudent(student)"
+                  >
+                    <img ngSrc="delete-icon.png" width="26" height="26" alt="" />
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <nav class="table-pagination" aria-label="Страницы списка студентов">
+      <p aria-live="polite">
+        Показано {{ pageStart() + 1 }}–{{ pageStart() + displayedStudents().length }}
+        из {{ visibleStudents().length }}
+      </p>
+
+      <label for="student-page-size">Строк на странице
+        <select id="student-page-size" [formControl]="pageSizeControl">
+          @for (size of pageSizes; track size) {
+            <option [ngValue]="size">{{ size }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="page-buttons">
+        <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">Назад</button>
+        <span>Страница {{ page() }} из {{ pageCount() }}</span>
+        <button type="button" [disabled]="page() === pageCount()" (click)="page.set(page() + 1)">Дальше</button>
+      </div>
+    </nav>
+  }
+</main>

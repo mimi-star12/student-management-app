@@ -1,0 +1,50 @@
+<main class="profile-page">
+  <nav class="profile-navigation" aria-label="Навигация профиля">
+    <a class="page-nav-link" routerLink="/students">← К списку студентов</a>
+    <app-logout-button />
+  </nav>
+
+  <section class="profile-card glass-card" aria-labelledby="profile-title">
+    @let view = state();
+    <header class="profile-header">
+      @if (view.kind === 'ready') {
+        <span class="profile-initial" aria-hidden="true">{{ view.profile.username.slice(0, 1) }}</span>
+      }
+      <h1 id="profile-title">Мой профиль</h1>
+    </header>
+
+    @switch (view.kind) {
+      @case ('loading') {
+        <p class="profile-state" role="status">Загружаем профиль…</p>
+      }
+      @case ('ready') {
+        <dl class="profile-details">
+          <div>
+            <dt>Логин</dt>
+            <dd>{{ view.profile.username }}</dd>
+          </div>
+          <div>
+            <dt>Почта</dt>
+            <dd>{{ view.profile.email }}</dd>
+          </div>
+          <div>
+            <dt>Роль</dt>
+            <dd>
+              <span class="profile-role">
+                {{ view.profile.role === 'ADMIN' ? 'Администратор (ADMIN)' : 'Пользователь (USER)' }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+      }
+      @case ('error') {
+        <div class="profile-state">
+          <p class="profile-error" role="alert">{{ view.message }}</p>
+          @if (view.signIn) {
+            <a class="page-nav-link" routerLink="/login">Войти</a>
+          }
+        </div>
+      }
+    }
+  </section>
+</main>

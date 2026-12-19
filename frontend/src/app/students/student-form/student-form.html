@@ -1,0 +1,111 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  @let fullNameError = fieldError('fullName');
+  <div class="name-field">
+    <label for="fullName">ФИО</label>
+    <input formControlName="fullName" id="fullName" #nameField aria-required="true"
+      [attr.aria-invalid]="fullNameError ? true : null"
+      [attr.aria-describedby]="fullNameError ? 'fullName-error' : null" />
+    @if (fullNameError) {
+      <small id="fullName-error" class="field-error">{{ fullNameError }}</small>
+    }
+  </div>
+
+  @let groupError = fieldError('group');
+  <div>
+    <label for="group">Группа</label>
+    <input formControlName="group" id="group" placeholder="P3222" aria-required="true"
+      [attr.aria-invalid]="groupError ? true : null"
+      [attr.aria-describedby]="groupError ? 'group-error' : null" />
+    @if (groupError) {
+      <small id="group-error" class="field-error">{{ groupError }}</small>
+    }
+  </div>
+
+  @let isuIdError = fieldError('isuId');
+  <div>
+    <label for="isuId">ИСУ</label>
+    <input formControlName="isuId" id="isuId" inputmode="numeric" aria-required="true"
+      [attr.aria-invalid]="isuIdError ? true : null"
+      [attr.aria-describedby]="isuIdError ? 'isuId-error' : null" />
+    @if (isuIdError) {
+      <small id="isuId-error" class="field-error">{{ isuIdError }}</small>
+    }
+  </div>
+
+  <label class="checkbox">Живёт в общежитии
+    <input type="checkbox" formControlName="livesInDormitory" />
+  </label>
+
+  <label class="checkbox">Иностранец
+    <input type="checkbox" formControlName="isForeign" />
+  </label>
+
+  @if (form.controls.livesInDormitory.value) {
+    <fieldset class="wide dormitory" formGroupName="dormitory">
+      <legend>Общежитие</legend>
+      @let dormitoryNumberError = fieldError('dormitory.dormitoryNumber');
+      <div>
+        <label for="dormitoryNumber">Номер общежития</label>
+        <input formControlName="dormitoryNumber" id="dormitoryNumber" type="number" aria-required="true"
+          [attr.aria-invalid]="dormitoryNumberError ? true : null"
+          [attr.aria-describedby]="dormitoryNumberError ? 'dormitoryNumber-error' : null" />
+        @if (dormitoryNumberError) {
+          <small id="dormitoryNumber-error" class="field-error">{{ dormitoryNumberError }}</small>
+        }
+      </div>
+
+      @let roomNumberError = fieldError('dormitory.roomNumber');
+      <div>
+        <label for="roomNumber">Комната</label>
+        <input formControlName="roomNumber" id="roomNumber" type="number" aria-required="true"
+          [attr.aria-invalid]="roomNumberError ? true : null"
+          [attr.aria-describedby]="roomNumberError ? 'roomNumber-error' : null" />
+        @if (roomNumberError) {
+          <small id="roomNumber-error" class="field-error">{{ roomNumberError }}</small>
+        }
+      </div>
+
+      @let settlementStartError = fieldError('dormitory.settlementStart');
+      <div>
+        <label for="settlementStart">Дата заселения</label>
+        <input formControlName="settlementStart" id="settlementStart" type="date" aria-required="true"
+          [attr.aria-invalid]="settlementStartError ? true : null"
+          [attr.aria-describedby]="settlementStartError ? 'settlementStart-error' : null" />
+        @if (settlementStartError) {
+          <small id="settlementStart-error" class="field-error">{{ settlementStartError }}</small>
+        }
+      </div>
+
+      @let settlementEndError = fieldError('dormitory.settlementEnd');
+      <div>
+        <label for="settlementEnd">Дата выселения</label>
+        <input formControlName="settlementEnd" id="settlementEnd" type="date" aria-required="true"
+          [attr.aria-invalid]="settlementEndError ? true : null"
+          [attr.aria-describedby]="settlementEndError ? 'settlementEnd-error' : null" />
+        @if (settlementEndError) {
+          <small id="settlementEnd-error" class="field-error">{{ settlementEndError }}</small>
+        }
+      </div>
+    </fieldset>
+  }
+
+  @let notesError = fieldError('notes');
+  <div class="wide">
+    <label for="notes">Заметки</label>
+    <textarea formControlName="notes" id="notes"
+      [attr.aria-invalid]="notesError ? true : null"
+      [attr.aria-describedby]="notesError ? 'notes-error' : null"></textarea>
+    @if (notesError) {
+      <small id="notes-error" class="field-error">{{ notesError }}</small>
+    }
+  </div>
+
+  @if (saveError()) {
+    <p class="wide error" role="alert">{{ saveError() }}</p>
+  }
+
+  <div class="wide actions">
+    <button class="primary-button" type="submit" [disabled]="saving()">{{ saving() ? 'Сохраняем…' : 'Сохранить' }}</button>
+    <button type="button" [disabled]="saving()" (click)="cancelled.emit()">Отмена</button>
+  </div>
+</form>

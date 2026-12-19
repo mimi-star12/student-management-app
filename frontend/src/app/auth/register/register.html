@@ -1,0 +1,62 @@
+<app-auth-layout>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label class="auth-field" for="register-username">Логин</label>
+    <input
+      id="register-username"
+      formControlName="username"
+      autocomplete="username"
+      placeholder="milly_star"
+      required
+      maxlength="50"
+      [attr.aria-invalid]="showError('username')"
+      [attr.aria-describedby]="showError('username') ? 'register-username-error' : null"
+    />
+    @if (showError('username')) {
+      <p class="field-error" id="register-username-error">
+        Введите от 3 до 50 латинских букв, цифр или знаков подчёркивания.
+      </p>
+    }
+
+    <label class="auth-field" for="register-email">Почта</label>
+    <input
+      id="register-email"
+      type="email"
+      formControlName="email"
+      autocomplete="email"
+      placeholder="milly@example.com"
+      required
+      maxlength="255"
+      [attr.aria-invalid]="showError('email')"
+      [attr.aria-describedby]="showError('email') ? 'register-email-error' : null"
+    />
+    @if (showError('email')) {
+      <p class="field-error" id="register-email-error">Введите корректный адрес почты.</p>
+    }
+
+    <label class="auth-field" for="register-password">Пароль</label>
+    <input
+      id="register-password"
+      type="password"
+      formControlName="password"
+      autocomplete="new-password"
+      placeholder="Не меньше 8 символов"
+      required
+      [attr.aria-invalid]="showError('password')"
+      [attr.aria-describedby]="showError('password') ? 'register-password-error' : null"
+    />
+    @if (showError('password')) {
+      <p class="field-error" id="register-password-error">
+        Пароль должен содержать не меньше 8 символов.
+      </p>
+    }
+
+    <button class="auth-submit primary-button" type="submit" [disabled]="loading() || accountCreated()">
+      @if (loading()) {
+        <span class="loading-star" aria-hidden="true">⭐</span>
+      }
+      {{ loading() ? 'Регистрируем…' : 'Зарегистрироваться' }}
+    </button>
+
+    <p class="auth-message" role="status">{{ message() }}</p>
+  </form>
+</app-auth-layout>

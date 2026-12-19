@@ -1,0 +1,53 @@
+<main class="users-page" aria-labelledby="users-title">
+  <nav class="users-navigation" aria-label="Навигация">
+    <a class="page-nav-link" routerLink="/students">← К списку студентов</a>
+    <app-logout-button />
+  </nav>
+
+  <section class="users-card glass-card">
+    <h1 id="users-title">Пользователи</h1>
+    <p #statusMessage class="users-status" role="status" tabindex="-1">{{ notice() }}</p>
+    @if (error()) {
+      <p class="users-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <p role="status">Загружаем пользователей…</p>
+    } @else if (users().length) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Логин</th>
+            <th scope="col">Роль</th>
+            <th scope="col">Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ user.username }}</td>
+              <td>{{ user.role }}</td>
+              <td>
+                @if (user.role === 'USER') {
+                  <button
+                    class="promote-button primary-button"
+                    type="button"
+                    [attr.aria-label]="'Назначить администратором: ' + user.username"
+                    [disabled]="promotingId() !== null"
+                    (click)="promote(user)"
+                  >
+                    {{ promotingId() === user.id ? 'Назначаем…' : 'Назначить администратором' }}
+                  </button>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (!error()) {
+      <p>Пользователей пока нет.</p>
+    }
+  </section>
+</main>

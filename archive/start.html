@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Управление студентами — ИТМО</title>
+
+  <link rel="icon" href="png/sleepykitty.png">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body>
+
+  <div class="pastel-decor" aria-hidden="true">
+    <span class="decor decor-1">✨</span>
+    <span class="decor decor-2">💗</span>
+    <span class="decor decor-3">🌸</span>
+    <span class="decor decor-4">✨</span>
+  </div>
+
+  <main class="welcome-page">
+
+    <p class="itmo-label">ИТМО • СТУДЕНЧЕСКИЙ ПРОЕКТ</p>
+
+    <div class="welcome-icon welcome-icon-left" aria-hidden="true">
+      <span>🌸</span>
+    </div>
+
+    <div class="welcome-icon welcome-icon-right" aria-hidden="true">
+      <span>💗</span>
+    </div>
+
+
+    <section class="welcome-card auth-card">
+
+      <div class="cat-mark" aria-hidden="true">🐈</div>
+
+      <h1>
+        Управление<br>
+        студентами
+      </h1>
+
+      <p class="auth-intro">
+        Войдите в аккаунт или создайте новый
+      </p>
+
+      <div class="auth-tabs" role="tablist" aria-label="Режим авторизации">
+        <button
+          class="auth-tab active"
+          id="login-tab"
+          type="button"
+          role="tab"
+          aria-selected="true"
+        >
+          Вход
+        </button>
+
+        <button
+          class="auth-tab"
+          id="register-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+        >
+          Регистрация
+        </button>
+      </div>
+
+      <form class="auth-form" id="auth-form">
+        <label class="auth-field" for="username">
+          <span>Логин</span>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            minlength="3"
+            maxlength="50"
+            pattern="[A-Za-z0-9_]+"
+            autocomplete="username"
+            placeholder="milly_star"
+            required
+          >
+        </label>
+
+        <label class="auth-field" id="email-field" for="email" hidden>
+          <span>Email</span>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            maxlength="255"
+            autocomplete="email"
+            placeholder="milly@example.com"
+          >
+        </label>
+
+        <label class="auth-field" for="password">
+          <span>Пароль</span>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="8"
+            autocomplete="current-password"
+            placeholder="Не меньше 8 символов"
+            required
+          >
+        </label>
+
+        <button class="start-button auth-submit" id="auth-submit" type="submit">
+          Войти
+        </button>
+
+        <p class="auth-message" id="auth-message" role="alert" aria-live="polite"></p>
+      </form>
+
+    </section>
+
+  </main>
+
+  <script src="js/auth-storage.js"></script>
+  <script src="js/auth-api.js"></script>
+  <script src="js/auth-page.js"></script>
+
+</body>
+</html>

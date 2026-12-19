@@ -1,0 +1,366 @@
+{
+  "info": {
+    "_postman_id": "8c050d89-5e5f-4f40-a993-fcf3518889cc",
+    "name": "WEB lab 3",
+    "description": "Авторизация, JWT и запросы к Students API. Запросы изменения требуют роли ADMIN.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "milly_test"
+    },
+    {
+      "key": "email",
+      "value": "milly_test@example.com"
+    },
+    {
+      "key": "password",
+      "value": "password123"
+    },
+    {
+      "key": "adminUsername",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "isuId",
+      "value": "123456"
+    }
+  ],
+  "item": [
+    {
+      "name": "Авторизация",
+      "item": [
+        {
+          "name": "Регистрация USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Пользователь зарегистрирован\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход USER",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Вход выполнен\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set(\"accessToken\", tokens.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", tokens.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход ADMIN",
+          "request": {
+            "description": "Заполните adminUsername и adminPassword данными заранее созданного администратора. Токены сохраняются для CRUD-запросов.",
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Вход администратора выполнен\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set(\"accessToken\", tokens.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", tokens.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить токены",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Токены обновлены\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const tokens = pm.response.json();",
+                  "pm.collectionVariables.set(\"accessToken\", tokens.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", tokens.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выход",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Выход выполнен\", () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.collectionVariables.unset(\"accessToken\");",
+                  "pm.collectionVariables.unset(\"refreshToken\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Студенты — чтение USER и ADMIN",
+      "item": [
+        {
+          "name": "Получить всех студентов",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Фильтр через GET",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students?group=P3222&livesInDormitory=true"
+          }
+        },
+        {
+          "name": "Фильтр через QUERY",
+          "request": {
+            "method": "QUERY",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Анна\",\n  \"group\": \"P322\",\n  \"isuId\": \"123\",\n  \"dormitoryNumber\": null,\n  \"livesInDormitory\": null,\n  \"isForeign\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Получить студента по ИСУ",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/{{isuId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Студенты — изменение ADMIN",
+      "description": "Перед этими запросами выполните «Вход ADMIN».",
+      "item": [
+        {
+          "name": "Добавить студента",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Анна Смирнова\",\n  \"group\": \"P3222\",\n  \"isuId\": \"{{isuId}}\",\n  \"livesInDormitory\": true,\n  \"dormitoryNumber\": 1,\n  \"roomNumber\": 412,\n  \"settlementStart\": \"2026-09-01\",\n  \"settlementEnd\": \"2027-06-30\",\n  \"isForeign\": false,\n  \"notes\": \"Тестовая запись\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Изменить студента",
+          "request": {
+            "description": "PATCH принимает полный StudentDto, поэтому обязательные поля нельзя пропускать.",
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Анна Смирнова\",\n  \"group\": \"P3223\",\n  \"isuId\": \"{{isuId}}\",\n  \"livesInDormitory\": true,\n  \"dormitoryNumber\": 1,\n  \"roomNumber\": 415,\n  \"settlementStart\": \"2026-09-01\",\n  \"settlementEnd\": \"2027-06-30\",\n  \"isForeign\": false,\n  \"notes\": \"Обновлено через Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students/{{isuId}}"
+          }
+        },
+        {
+          "name": "Удалить студента",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/students/{{isuId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+form {
+  width: min(410px, 100%);
+  margin-inline: auto;
+  text-align: left;
+}
+
+.auth-field {
+  display: block;
+  margin: 15px 0 6px 4px;
+  font-weight: 700;
+}
+
+input {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-input-translucent);
+  color: inherit;
+}
+
+input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-transparent);
+}
+
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 22px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-button);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:not(:disabled):hover {
+  background: var(--color-primary-hover);
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.field-error,
+.auth-message {
+  color: var(--color-error);
+}
+
+.field-error { margin: 4px 0 0 4px; }
+
+.auth-message {
+  margin: 12px 0 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-message:empty { margin: 0; }
+
+.loading-star {
+  display: inline-block;
+  animation: bounce 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0) rotate(-10deg); }
+  to { transform: translateY(-6px) rotate(10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-star { animation: none; }
+}

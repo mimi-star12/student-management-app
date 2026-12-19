@@ -1,0 +1,5 @@
+@if (auth.hasSession() || pending()) {
+  <button type="button" [disabled]="pending()" (click)="logout()">
+    {{ pending() ? 'Выходим…' : 'Выйти' }}
+  </button>
+}

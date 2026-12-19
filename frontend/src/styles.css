@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light;
+
+  --color-background: #f7efe9;
+  --color-surface: #fffaf7;
+  --color-card-translucent: rgb(255 250 247 / 78%);
+  --color-input-translucent: rgb(255 250 247 / 92%);
+  --color-primary: #b87888;
+  --color-primary-hover: #9d6271;
+  --color-primary-active: #955366;
+  --color-link: #875164;
+  --color-primary-soft: #efd8df;
+  --color-rose-soft: #f8ece9;
+  --color-secondary-soft: #f1ebf6;
+  --color-beige-soft: #f4e9df;
+  --color-text: #4d3940;
+  --color-text-soft: #7c6870;
+  --color-error: #912e45;
+  --color-text-on-primary: #fffaf7;
+  --color-border: #dfcbc7;
+  --color-border-strong: #caa9ad;
+  --color-focus: #855c92;
+  --color-primary-transparent: rgb(184 120 136 / 16%);
+  --color-secondary-transparent: rgb(217 204 231 / 44%);
+  --color-shadow: rgb(80 49 59 / 14%);
+
+  --font-body: "Schueler XP Neue", "Book Antiqua", "Palatino Linotype", Georgia, serif;
+  --radius-small: 10px;
+  --radius-medium: 18px;
+  --radius-card: 28px;
+  --radius-round: 999px;
+  --shadow-card: 0 18px 45px var(--color-shadow);
+  --shadow-button: 0 12px 26px var(--color-shadow);
+  --shadow-avatar: 0 10px 24px var(--color-shadow);
+  --transition-fast: 160ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--color-background);
+  scrollbar-color: var(--color-primary) var(--color-background);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at 12% 8%, var(--color-secondary-transparent), transparent 28rem),
+    radial-gradient(circle at 88% 30%, var(--color-primary-transparent), transparent 30rem),
+    var(--color-background);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+app-root {
+  display: flow-root;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--color-link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.glass-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card-translucent);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+.primary-button {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.page-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-round);
+  background: var(--color-card-translucent);
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.page-nav-link:hover {
+  background: var(--color-surface);
+  box-shadow: 0 8px 18px var(--color-shadow);
+}
+
+[hidden] {
+  display: none !important;
+}
